@@ -8,5 +8,8 @@ export const profile = {
   email: 'ruanoliveiradev@gmail.com',
   linkedin: 'https://www.linkedin.com/in/ruanoliveiradev',
   github: 'https://github.com/RuanDEV0',
-  resume: '[[PENDENTE: currículo atualizado e autorizado]]',
+  objective:
+    'Busco uma oportunidade como desenvolvedor de software júnior, com foco em backend, APIs e aplicações web.',
+  /** Gerado de /curriculo por scripts/build-resume.mjs. */
+  resume: '/cv/ruan-oliveira-cv.pdf',
 } as const;

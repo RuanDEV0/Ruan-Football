@@ -46,7 +46,7 @@ Os textos iniciais dos projetos abaixo foram aprovados; os casos completos conti
 6. **Aprendizados:** [[PENDENTE: aprendizados relatados por Ruan]].
 7. **Links:** [repositório fornecido](https://github.com/RuanDEV0/InspectGovRR).
 
-Nome público confirmado por Ruan: Inspect Gov RR. [[PENDENTE: período e status atual]].
+Nome público confirmado por Ruan em 07/11/2026: Inspect Gov RR; renomeado para OpenRastro em 22/12/2026. [[PENDENTE: período e status atual]].
 
 ### EcoWeb — Plataforma de Conexão Sustentável
 
@@ -83,16 +83,18 @@ O link do InspectGov presente na seção EcoWeb do currículo foi identificado c
 
 Texto factual preparado com a confirmação de Ruan: “Desenvolvi integralmente o Sírius, atualmente em homologação.” Ruan autorizou usar a citação de sua autoria no portfólio. Não apresentar como produção.
 
-Essa confirmação permite consolidar a atribuição profissional. [[PENDENTE: delimitar quais informações técnicas, telas, métricas e outros materiais institucionais têm autorização para divulgação]]. O estudo de caso completo continua em revisão; a permissão para citar autoria não foi ampliada para todo o conteúdo interno do anexo. Métricas fornecidas não foram auditadas neste trabalho e não foram transcritas. O caso ainda não foi promovido a publicável nem inserido nas coleções.
+**Divulgação autorizada em 22/12/2026:** Ruan informou na conversa que a divulgação do Sírius foi aprovada e indicou os repositórios locais como fonte. A autorização vale para o Sírius, não para os demais sistemas da instituição. Mesmo autorizado, o caso não inclui credenciais, endereços internos, nomes de colegas, dados pessoais, vulnerabilidades nem o resultado da instituição na avaliação.
+
+O rascunho está em `src/content/projetos/sirius.md`, com `publishable: false`; as fontes estão em `docs/conteudo/evidencias-locais.md`. O histórico do repositório registra uma primeira versão do painel feita por um colega, então a frase “desenvolvi integralmente” precisa de ajuste. [[PENDENTE: delimitar a frase de autoria do Sírius, confirmar o status atual e escolher as telas]].
 
 ## Capturas — entrega posterior combinada
 
-| Material              | O que providenciar depois                                                                 | Destino quando recebido           |
-| --------------------- | ----------------------------------------------------------------------------------------- | --------------------------------- |
-| InspectGov            | Tela principal e um fluxo que mostre o resultado da consulta/processamento                | `src/assets/projetos/inspectgov/` |
-| EcoWeb web            | Tela principal e um fluxo representativo da plataforma                                    | `src/assets/projetos/ecoweb/`     |
-| EcoWeb mobile         | Telas de um fluxo que Ruan tenha implementado                                             | `src/assets/projetos/ecoweb/`     |
-| Sírius, se autorizado | Somente telas e dados expressamente liberados; preferir demonstração com dados sintéticos | Definir após autorização          |
+| Material      | O que providenciar depois                                                  | Destino quando recebido           |
+| ------------- | -------------------------------------------------------------------------- | --------------------------------- |
+| InspectGov    | Tela principal e um fluxo que mostre o resultado da consulta/processamento | `src/assets/projetos/inspectgov/` |
+| EcoWeb web    | Tela principal e um fluxo representativo da plataforma                     | `src/assets/projetos/ecoweb/`     |
+| EcoWeb mobile | Telas de um fluxo que Ruan tenha implementado                              | `src/assets/projetos/ecoweb/`     |
+| Sírius        | Telas em ambiente de desenvolvimento, de preferência com dados sintéticos  | `src/assets/projetos/sirius/`     |
 
 Ruan irá rodar as aplicações e tirar as capturas depois. Não existe prazo combinado. Enviar capturas sem tokens, dados pessoais ou conteúdo interno; versões otimizadas entram no site com dimensões e texto alternativo. Até lá, a apresentação poderá usar texto e diagramas baseados em fatos confirmados. Não gerar telas fictícias como se fossem as interfaces reais.
 
@@ -171,7 +173,6 @@ A pedido de Ruan, a página `/revisao` reúne a apresentação de `src/data/prof
 A rota é registrada apenas no servidor de desenvolvimento e não existe no build estático. Os registros `publishable: false` continuam sem páginas públicas. As perguntas de períodos, status e participação aparecem abertas; detalhes dos futuros estudos de caso ficam em seções expansíveis. A composição do campo já aprovada não volta a ser solicitada.
 
 Verificação: o teste de navegação falhou antes da implementação por ausência do link e passou após a implementação. Há teste separado de exclusão da rota e do link no site estático, além de axe e verificação de largura em 320px. `scripts/verify.sh --full` passou integralmente, incluindo os testes da revisão nos quatro perfis de navegador e Lighthouse, sem etapas puladas. Capturas em 1280px e 320px foram conferidas. O build não contém a rota nem os textos exclusivos da revisão; o JavaScript inicial continua com 1.787 bytes gzip e a cena opcional com 134.045 bytes gzip. Não houve novas dependências. Aparelhos físicos continuam pendentes. A aprovação editorial inicial foi recebida posteriormente e está registrada no encerramento desta etapa.
-
 
 ## Padrão editorial para completar os projetos
 

@@ -14,7 +14,12 @@ Portfólio de Ruan Oliveira (desenvolvimento backend, APIs e aplicações web, B
 
 ## Estado atual
 
-**Etapa 0: concluída com a base local em 07/11/2026** (`docs/decisoes/0003-etapa-0-concluida-localmente.md`). Astro estático, páginas provisórias, schemas, cena de teste, testes e workflow de CI escritos; `scripts/verify.sh --full` passou localmente. Hospedagem, prévia por PR e execução remota da CI foram transferidas para antes da validação da Etapa 2 e dependem de autorização explícita para Git e hospedagem. **Etapa 1 concluída com a base inicial aprovada em 07/11/2026** (`docs/decisoes/0005-etapa-1-base-editorial-aprovada.md`); complementação dos projetos nas Etapas 3 e 5. Material de Ruan: contatos e apresentação aplicados, roteiro e pendências em `docs/conteudo/etapa-1.md`; capturas de frontend serão fornecidas depois. Evidências de código e inspeção do vídeo recebidas em 07/11/2026: `docs/conteudo/evidencias-locais.md` e `docs/conteudo/video-penalti.md`; certificado AWS em rascunho na coleção. Aparência inicial do personagem definida com fotos de Ruan em 07/11/2026: `docs/conteudo/personagem.md` e folha `assets-src/referencias/folha-boneco.html`. Detalhes e pendências da Etapa 0 em `docs/etapa-0-verificacao.md`. **Etapa 2 concluída localmente em 08/11/2026** (`docs/decisoes/0009-etapa-2-concluida-localmente.md`): campo noturno navegável com chegada da bola chutada ao gol, pontos de vista, marcadores, telas no cenário e quique mínimo de 5 s no carregamento (ADRs 0004 e 0006 a 0008). Medição no Moto G30 e no Vaio FE16 com `?debug`, prévia externa e CI remota passam a ser pré-requisito da validação da Etapa 3, junto com o TBT (I11) e os refinamentos abertos. Ruan confirmou a composição do plano e os aparelhos Moto G30 e Vaio FE16 para avaliação. Entrega e verificações em `docs/etapa-2-verificacao.md`; a base editorial da Etapa 1 foi aprovada, com lacunas preservadas para complementação. Próxima: Etapa 3, primeiro estudo de caso.
+**Etapas 0 a 2 concluídas localmente** (ADRs 0003, 0005 e 0009). **Etapas 3 a 8 implementadas localmente em 22/12/2026, aguardando a validação de Ruan:** entrega, verificações, itens a revisar e o que falta para publicar estão em `docs/etapas-3-a-8-verificacao.md`. O personagem é feito em código, não em Blender (`docs/decisoes/0010-personagem-em-codigo.md`).
+
+- **Dependem de Ruan ou de autorização:** medição no Moto G30 e no Vaio FE16 com `?debug`, inclusive TBT; CI remota e prévia na hospedagem; domínio; analytics; remoção do `noindex`.
+- **Autorizações recebidas:** divulgação do Sírius, em homologação (22/12/2026). Ela não cobre outros materiais da DPE/RR nem de outros empregadores. Consentimento das pessoas do vídeo (07/11/2026).
+- **Nome público:** OpenRastro é o antigo Inspect Gov RR; o repositório remoto mantém o nome antigo.
+- **Fontes do conteúdo:** `docs/conteudo/`. Relatórios anteriores: `docs/etapa-0-verificacao.md` e `docs/etapa-2-verificacao.md`.
 
 Ao concluir uma etapa, atualize esta seção.
 
@@ -51,7 +56,13 @@ pnpm build            # build estático em dist/
 pnpm capture          # capturas da cena para o ciclo visual, em .captures/
 ```
 
-Os pipelines `pnpm assets:models` e `pnpm assets:video` ainda serão implementados com os materiais das respectivas etapas.
+Assets gerados (rode quando a fonte mudar; detalhes em `docs/ai/guides/assets.md`):
+
+```sh
+pnpm assets:video ORIGINAL   # vídeo 1080p/720p e pôster; o original fica fora do Git
+pnpm assets:images           # boneco de /sobre e public/og.jpg, a partir da cena
+pnpm assets:resume           # PDF do currículo, a partir de /curriculo
+```
 
 ## Mapa do repositório
 

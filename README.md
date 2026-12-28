@@ -1,6 +1,6 @@
 # Portfólio Ruan Oliveira
 
-Portfólio estático com conteúdo em HTML acessível e uma experiência 3D opcional. A Etapa 0 entrega páginas provisórias e um cubo de teste; os textos e o campo definitivos entram nas etapas seguintes.
+Portfólio estático com conteúdo em HTML acessível e uma experiência 3D opcional. As Etapas 0 a 8 do plano estão implementadas localmente; o que falta para publicar está em [docs/etapas-3-a-8-verificacao.md](docs/etapas-3-a-8-verificacao.md).
 
 O plano aprovado está em [docs/PLANO-IMPLEMENTACAO.md](docs/PLANO-IMPLEMENTACAO.md). Regras de contribuição e de agentes: [AGENTS.md](AGENTS.md).
 
@@ -42,6 +42,9 @@ As regras de LFS em `.gitattributes` cobrem arquivos de produção; antes de adi
 | `pnpm test:e2e`            | Chromium, Firefox, WebKit e celular emulado                 |
 | `pnpm test:performance`    | Lighthouse local, sem upload                                |
 | `pnpm capture`             | Capturas da cena para o ciclo visual (`.captures/`)         |
+| `pnpm assets:video`        | Vídeo 1080p/720p e pôster, a partir do original fora do Git |
+| `pnpm assets:images`       | Boneco de `/sobre` e imagem de compartilhamento             |
+| `pnpm assets:resume`       | PDF do currículo, impresso de `/curriculo`                  |
 | `scripts/verify.sh`        | Harness, tipos, lint, unidade, build e orçamentos de bundle |
 | `scripts/verify.sh --full` | Inclui navegador e Lighthouse                               |
 | `scripts/check-assets.sh`  | Origem das referências e originais fora do Git              |
@@ -49,7 +52,7 @@ As regras de LFS em `.gitattributes` cobrem arquivos de produção; antes de adi
 
 O Playwright inicia uma prévia isolada na porta 4321, ou na porta de `PREVIEW_PORT`, por exemplo `PREVIEW_PORT=4330 scripts/verify.sh --full`, quando a 4321 está com uma prévia em avaliação. Os testes da cena (`tests/e2e/scene-*.spec.ts`) rodam no Chromium de computador e no Chromium com celular emulado e toque, ambos com renderização por software; todos os motores verificam navegação, axe, modo leve, planta ilustrada e falha de WebGL. Redimensionamento e movimento reduzido são exercitados nos testes; aparelhos reais continuam necessários.
 
-Os comandos de otimização de modelos e vídeo serão acrescentados junto dos pipelines das respectivas etapas; esta base ainda não contém esses materiais. O GSAP, previsto no ADR 0001, anima a chegada e as transições de câmera da Etapa 2.
+`REUSE_SERVER=1` faz o Playwright usar uma prévia já aberta em `PREVIEW_PORT`; rode `pnpm build` antes. Cenário e personagem são gerados em código (ADR 0010), sem pipeline de modelos. O GSAP, previsto no ADR 0001, anima a chegada e as transições de câmera da Etapa 2.
 
 A home é imersiva (ADRs 0006 a 0008). Abre na tela de carregamento, que avança por etapas reais, e entra sozinha no campo noturno, onde os refletores acendem durante a chegada. Nome, título e cidade aparecem em placas de LED no campo. Cada ponto é um marcador que acende o objeto e mostra o conteúdo numa tela do cenário, com link para a página completa e “Voltar ao campo”. No carregamento, a bola quica e é chutada para dentro do campo; na chegada, a câmera a acompanha até o gol (ADR 0008). Sem WebGL, sem JavaScript ou no modo leve, a planta ilustrada oferece os mesmos pontos como links.
 
@@ -75,7 +78,7 @@ Código e nomes de arquivos em inglês; texto público, rotas e documentação e
 2. Crie um Markdown em `src/content/projetos/`, seguindo o schema em `src/lib/content-schemas.ts` e o rascunho `exemplo.md`.
 3. Use `publishable: false` enquanto houver pendências. O exemplo é fictício e não representa a trajetória de Ruan.
 4. Nunca inclua material institucional sem autorização expressa, mesmo em rascunhos.
-5. Siga [a revisão editorial](docs/ai/procedures/review-content.md) antes de publicar e rode a verificação completa. Páginas individuais e composição definitiva dos estudos de caso entram na Etapa 3.
+5. Siga [a revisão editorial](docs/ai/procedures/review-content.md) antes de publicar e rode a verificação completa.
 
 A validação bloqueia campos públicos com pendências; a seleção pública também bloqueia pendências no corpo do Markdown. Links aceitam somente HTTP/HTTPS, e períodos usam `AAAA-MM`, com fim igual ou posterior ao início.
 
@@ -83,7 +86,7 @@ A validação bloqueia campos públicos com pendências; a seleção pública ta
 
 A configuração está preparada para **Cloudflare Pages**, conforme o [ADR 0001](docs/decisoes/0001-stack.md). Ainda não houve configuração externa, push ou deploy nesta etapa.
 
-Quando autorizado, configurar build `pnpm build`, saída `dist`, Node 26.13.0 e prévias por PR. A variável pública opcional `PUBLIC_SITE_URL` só deve receber uma URL real confirmada; sem ela, não há canonical ou sitemap com domínio inventado. `PUBLIC_ANALYTICS_TOKEN` fica reservado à integração futura do Cloudflare Web Analytics; nenhum script de analytics é carregado nesta base.
+Quando autorizado, configurar build `pnpm build`, saída `dist`, Node 26.13.0 e prévias por PR. A variável pública opcional `PUBLIC_SITE_URL` só deve receber uma URL real confirmada; sem ela, não há canonical ou sitemap com domínio inventado. `PUBLIC_ANALYTICS_TOKEN` fica reservado à integração futura do Cloudflare Web Analytics, que também exige ajustar a CSP; nenhum script de analytics é carregado hoje.
 
 A prévia inclui `noindex, nofollow` em metadados e cabeçalhos, além de `robots.txt` restritivo. `_headers` define CSP, Referrer-Policy e cache imutável para assets; modelos e vídeos futuros devem usar nomes versionados ao serem substituídos. Os cabeçalhos dependem do servidor Cloudflare e não são aplicados pelo servidor de prévia do Astro. A publicação final depende da aprovação da Etapa 8.
 

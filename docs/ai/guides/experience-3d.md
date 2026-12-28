@@ -21,7 +21,7 @@ Referências no plano: seções 3.3 a 3.6, 3.9 e 3.11.
 - **Nada de alocação no loop de renderização:** reutilize `Vector3`, `Quaternion`, `Matrix4` e arrays criados fora do `tick`.
 - Renderize apenas quando necessário: pause em `visibilitychange`, enquanto o vídeo está aberto e em `paused`.
 - `pixelRatio` limitado pelo perfil (2, 1,5 e 1). Nunca use `window.devicePixelRatio` diretamente.
-- Iluminação dos refletores vem **assada** do Blender. Luzes dinâmicas: no máximo uma direcional e uma ambiente/hemisférica. Sombra dinâmica apenas no perfil alto.
+- Sem luz assada (ADR 0010). Luzes dinâmicas: no máximo uma direcional e uma ambiente/hemisférica. Sombra dinâmica apenas no perfil alto.
 - Compartilhe geometrias e materiais; prefira `InstancedMesh` para elementos repetidos (alambrado, refletores, arquibancada).
 - Queda de qualidade: média de FPS em janelas de cerca de 2 s; abaixo do limite, cai **um** nível e não sobe na mesma sessão.
 - Antes de adicionar pós-processamento, meça. Sem medição aprovada, não há pós-processamento.

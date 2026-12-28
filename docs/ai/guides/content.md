@@ -17,7 +17,7 @@ Não resolva por conta própria; apenas sinalize se o texto depender delas:
 
 - Situação atual do estágio na DPE/RR e da graduação em ADS no IFRR.
 - Autoria, escopo, status e materiais publicáveis do Sírius; contexto das métricas.
-- Nome público do InspectGov.
+- Nome público: OpenRastro (antes Inspect Gov RR); o repositório remoto mantém o nome antigo.
 - Link do EcoWeb (o currículo aponta para InspectGovRR) e a participação de Ruan nele.
 
 ## Coleções e dados

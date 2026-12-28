@@ -47,4 +47,10 @@ Com o cobrador pequeno, de costas, câmera na mão, pouca luz e várias pessoas 
 - A versão 720p, pôster do quadro escolhido e legenda/descrição WebVTT entram no pipeline da Etapa 6. Escolher o quadro do pôster na janela de 4,0 a 4,4 s depois de conferir quadro a quadro, com aprovação de Ruan.
 - Publicar somente após essas confirmações, com controles, `preload="none"`, sem reprodução automática e sem tornar o vídeo obrigatório para acessar o conteúdo profissional.
 
-Não houve publicação, cópia para `public/video/`, alteração de áudio ou transformação estilizada.
+## Entrega da Etapa 6 — 22/12/2026
+
+- **Contato:** determinado quadro a quadro. A bola sai do chão entre 3,80 e 3,83 s; as estimativas anteriores (4,0 a 4,4 s) ficam substituídas. O pôster usa 3,73 s.
+- **Arquivos:** `public/video/` tem 1080p por cópia dos fluxos, 720p, pôster e legenda descritiva, gerados por `pnpm assets:video`. O SHA-256 do arquivo fornecido continua o mesmo.
+- **Áudio:** mantido e não ouvido. Ruan precisa conferi-lo antes da publicação.
+
+Situação em 07/11/2026: não houve publicação, cópia para `public/video/`, alteração de áudio ou transformação estilizada.

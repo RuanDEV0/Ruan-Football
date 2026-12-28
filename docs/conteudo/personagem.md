@@ -31,7 +31,11 @@ Registro de 07/11/2026. Atende à “aparência inicial do personagem” da Etap
 
 ## Estrutura proposta para a Etapa 4
 
-Peças rígidas com um osso por articulação: `root › hips › spine › neck › head` (com `beard` fixa e `acc_cap` opcional), `upper_arm › forearm › hand` e `thigh › shin` em cada lado, e `acc_chain` no tronco. O clique na cena usa a caixa invisível `hs_personagem`. A modelagem e o rig pertencem à Etapa 4; nada foi modelado ainda.
+Peças rígidas com um osso por articulação: `root › hips › spine › neck › head` (com `beard` fixa e `acc_cap` opcional), `upper_arm › forearm › hand` e `thigh › shin` em cada lado, e `acc_chain` no tronco. O clique na cena usa a caixa invisível `hs_personagem`.
+
+## Modelo 3D — 22/12/2026
+
+O personagem foi modelado em código (ADR 0010), em `src/experience/character/`. Ruan deixou as definições livres e valida no final: a faixa vermelha do meião, a cor do meião e da chuteira e o tom de pele são propostas aplicadas, ainda sem aprovação.
 
 ## Pendências
 
@@ -39,7 +43,6 @@ Peças rígidas com um osso por articulação: `root › hips › spine › neck
 - [[PENDENTE: decisão sobre a faixa vermelha no meião preto, proposta como referência discreta ao Flamengo]]
 - [[PENDENTE: cor real do meião e da chuteira, que não aparecem com nitidez no vídeo]]
 - [[PENDENTE: tom de pele final aprovado em render com a luz do campo]]
-- [[PENDENTE: altura do boneco em metros, definida com a escala do campo na Etapa 4]]
 - [[PENDENTE: foto de costas, opcional, para confirmar a nuca e o fim da barba no pescoço]]
 
 ## Não verificado

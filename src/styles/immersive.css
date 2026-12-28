@@ -250,7 +250,7 @@ body.immersive main {
   margin: 0;
   max-width: none;
 }
-.scene-screen .button {
+.scene-screen :is(.button, button) {
   min-height: max(var(--size-touch), var(--screen-touch));
   padding-inline: calc(var(--screen-space) * 1.5);
   font-size: var(--screen-text);
@@ -270,6 +270,23 @@ body.immersive main {
   gap: var(--space-1);
   padding: 0;
   list-style: none;
+}
+.featured-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--screen-space);
+  padding: 0;
+  list-style: none;
+}
+.career-summary {
+  display: grid;
+  gap: calc(var(--screen-space) / 2);
+  padding: 0;
+  list-style: none;
+}
+.career-summary span {
+  display: block;
+  color: var(--color-muted);
 }
 .scene-screen .contact-links {
   gap: var(--screen-space);

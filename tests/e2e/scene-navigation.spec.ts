@@ -2,8 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { hotspots } from '@/data/hotspots';
 import { openWithPausedClock, stepIntoField } from './field-clock';
 
-const region = (page: Page): Locator =>
-  page.getByRole('region', { name: 'Campo society provisório' });
+const region = (page: Page): Locator => page.getByRole('region', { name: 'Campo society' });
 const hotspotButton = (page: Page, label: string): Locator =>
   region(page).getByRole('button', { name: label, exact: true });
 const backToField = (page: Page): Locator =>
@@ -38,11 +37,11 @@ test('the ball bounces for five seconds of real loading, then is kicked into the
   await advance(BOUNCE_MS - 500 - elapsedMs);
   await expect(step).toHaveText('Aquecendo a bola…');
   await expect(loader).not.toHaveAttribute('data-complete', '');
-  await expect(page.getByRole('status')).not.toContainText('Campo provisório carregado');
+  await expect(page.getByRole('status')).not.toContainText('Campo carregado');
   await advance(700);
   await expect(loader).toHaveAttribute('data-complete', '');
   await expect(step).toHaveText('Bola em jogo!');
-  await expect(page.getByRole('status')).toContainText('Campo provisório carregado');
+  await expect(page.getByRole('status')).toContainText('Campo carregado');
   await advance(1000);
   await expect(page.locator('[data-stage]')).toHaveAttribute('data-mode', 'playing');
   await expect(progress).toBeHidden();
@@ -110,7 +109,18 @@ test('after the full arrival the idle scene stops requesting frames', async ({ p
   const requests = (): Promise<number> =>
     // Mesmo contador registrado no addInitScript acima.
     page.evaluate(() => (window as unknown as { frameRequests: number }).frameRequests);
-  await page.waitForTimeout(500);
+  // A comemoração do personagem ainda termina depois da chegada (ADR 0010).
+  let previous = -1;
+  await expect
+    .poll(
+      async () => {
+        const last = previous;
+        previous = await requests();
+        return previous === last;
+      },
+      { intervals: [1000], timeout: 20_000 },
+    )
+    .toBe(true);
   const settled = await requests();
   await page.waitForTimeout(1000);
   expect(await requests()).toBe(settled);
@@ -237,7 +247,7 @@ test('debug mode measures sustained fps on the device and stays out of normal vi
   await expect(panel).toContainText('chamadas');
   await page.goto('/');
   // Inclui os 5 s de quique antes do chute (ADR 0008).
-  await expect(page.getByRole('status')).toContainText('Campo provisório carregado', {
+  await expect(page.getByRole('status')).toContainText('Campo carregado', {
     timeout: 15_000,
   });
   await expect(page.getByTestId('scene-debug')).toHaveCount(0);

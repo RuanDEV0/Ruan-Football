@@ -1,6 +1,16 @@
-import { Box3, InstancedMesh, Line, Mesh, Quaternion, Vector3, type Object3D } from 'three';
+import {
+  Box3,
+  InstancedMesh,
+  Line,
+  Mesh,
+  Quaternion,
+  Raycaster,
+  Vector3,
+  type Object3D,
+} from 'three';
 import { expect, it, vi } from 'vitest';
 import { hotspots } from '@/data/hotspots';
+import { viewpointFor } from '@/experience/camera/viewpoints';
 import { createField } from '@/experience/world/field';
 import { kickBallAt } from '@/experience/world/kick';
 import {
@@ -58,7 +68,8 @@ it('keeps geometry within the prototype budgets and releases shared resources on
       instances;
   });
   expect(drawCalls).toBeGreaterThan(0);
-  expect(drawCalls).toBeLessThanOrEqual(100);
+  // Folga para a atmosfera, as placas e a segunda passada do personagem no mapa de sombra.
+  expect(drawCalls).toBeLessThanOrEqual(62);
   expect(triangles).toBeLessThanOrEqual(150000);
   const spies = [...geometries, ...materials].map((resource) => vi.spyOn(resource, 'dispose'));
   field.dispose();
@@ -198,13 +209,19 @@ it('gives every hotspot an invisible, simplified hit area around its landmark', 
   field.dispose();
 });
 
-it('lets only the character placeholder cast the dynamic shadow', () => {
+it('lets only the character cast the dynamic shadow, onto the turf around it', () => {
   const field = createField();
-  const casters: string[] = [];
+  const casters: Object3D[] = [];
   field.group.traverse((object) => {
-    if (object.castShadow) casters.push(object.parent?.name ?? '');
+    if (object.castShadow) casters.push(object);
   });
-  expect(casters).toEqual([hotspots.find(({ id }) => id === 'character')?.object]);
+  expect(casters.length).toBeGreaterThan(0);
+  const landmark = field.group.getObjectByName(
+    hotspots.find(({ id }) => id === 'character')?.object ?? '',
+  );
+  const character = landmark?.getObjectByName('character');
+  expect(character).toBeDefined();
+  for (const caster of casters) expect(character?.getObjectById(caster.id)).toBeDefined();
   expect(field.group.getObjectByName('pitch')?.receiveShadow).toBe(true);
   field.dispose();
 });
@@ -244,5 +261,28 @@ it('keeps the ball kicked in the arrival resting inside the far goal net', () =>
   expect(kicked).toBeDefined();
   expect(kicked?.position.toArray()).toEqual([...kickBallAt(1)]);
   expect(field.group.getObjectByName('ball')?.position.z).not.toBe(kicked?.position.z);
+  field.dispose();
+});
+
+it('dresses the surroundings without hiding the pitch from the overview', () => {
+  const field = createField();
+  field.group.updateMatrixWorld(true);
+  const trees = field.group.getObjectByName('trees');
+  expect(trees).toBeDefined();
+  const pitch = field.group.getObjectByName('pitch');
+  if (!trees || !pitch) return;
+  const camera = new Vector3(...viewpointFor('overview', 1.6).position);
+  const ray = new Raycaster();
+  const { min, max } = new Box3().setFromObject(pitch);
+  for (const x of [min.x, 0, max.x])
+    for (const z of [min.z, 0, max.z]) {
+      const target = new Vector3(x, 0, z);
+      ray.set(camera, target.clone().sub(camera).normalize());
+      const hit = ray.intersectObject(trees, true)[0];
+      expect(
+        hit ? hit.distance > camera.distanceTo(target) : true,
+        `${String(x)},${String(z)}`,
+      ).toBe(true);
+    }
   field.dispose();
 });

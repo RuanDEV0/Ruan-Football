@@ -1,0 +1,69 @@
+---
+// Padrão dos estudos de caso (plano, Etapa 3 e seção 7): identificação, diagrama, corpo e próximo caso.
+import type { CollectionEntry } from 'astro:content';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import { formatPeriod } from '@/lib/dates';
+import { linkLabels, projectRoute, statusLabels } from '@/lib/projects';
+import BaseLayout from './BaseLayout.astro';
+import '@/styles/case-study.css';
+interface Props {
+  project: CollectionEntry<'projetos'>;
+  next: CollectionEntry<'projetos'> | undefined;
+}
+const { project, next } = Astro.props;
+const { title, summary, role, period, periodBasis, status, stack, links, diagram } = project.data;
+const availableLinks = (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).flatMap((key) => {
+  const href = links[key];
+  return href ? [{ label: linkLabels[key], href }] : [];
+});
+---
+
+<BaseLayout title={title} description={summary}>
+  <article class="case">
+    <a class="case-back" href="/projetos">
+      Todos os projetos
+    </a>
+    <h1>{title}</h1>
+    <p class="lead">{summary}</p>
+    <dl class="case-facts">
+      <div>
+        <dt>Participação</dt>
+        <dd>{role}</dd>
+      </div>
+      <div>
+        <dt>{periodBasis === 'repository' ? 'Histórico do repositório' : 'Período'}</dt>
+        <dd>{formatPeriod(period)}</dd>
+      </div>
+      {status && (
+        <div>
+          <dt>Situação</dt>
+          <dd>{statusLabels[status]}</dd>
+        </div>
+      )}
+      <div>
+        <dt>Tecnologias</dt>
+        <dd>{stack.join(', ')}</dd>
+      </div>
+    </dl>
+    {availableLinks.length > 0 && (
+      <ul class="actions case-links">
+        {availableLinks.map(({ label, href }) => (
+          <li>
+            <a class="button" href={href}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    {diagram && <ArchitectureDiagram diagram={diagram} id={project.id} />}
+    <div class="case-body">
+      <slot />
+    </div>
+  </article>
+  {next && (
+    <nav class="case-next" aria-label="Próximo projeto">
+      <a href={projectRoute(next.id)}>Próximo projeto: {next.data.title}</a>
+    </nav>
+  )}
+</BaseLayout>

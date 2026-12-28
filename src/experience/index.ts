@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { Material, Mesh, type Object3D, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { hotspots, type HotspotId } from '@/data/hotspots';
 import type { QualityProfile } from '@/lib/capabilities';
+import type { CharacterClip } from './character/actor';
 import { createCameraRig } from './camera/rig';
 import { CAMERA_FOV_DEG } from './camera/viewpoints';
 import { sleepTickerWhenIdle } from './core/ticker';
@@ -171,8 +172,17 @@ function mount(
         () => {
           invalidate();
         },
+        () => {
+          act('celebrate');
+        },
       )
     : null;
+  // Com movimento reduzido, o personagem fica na pose de repouso (plano 3.5).
+  const act = (clip: CharacterClip): void => {
+    if (options.reducedMotion || isDisposed) return;
+    field.character.play(clip);
+    invalidate();
+  };
   const fpsWindow = createFpsWindow();
   let frameId = 0;
   let lastFrameMs = 0;
@@ -194,8 +204,9 @@ function mount(
     frameId = 0;
     const deltaMs = timeMs - lastFrameMs;
     lastFrameMs = timeMs;
+    field.character.update(deltaMs / 1000);
     draw();
-    if (!rig.isMoving && !debugPanel) return;
+    if (!rig.isMoving && !field.character.isPlaying && !debugPanel) return;
     const averageFps = fpsWindow.add(deltaMs);
     if (debugPanel && (averageFps !== null || !debugShown)) {
       debugShown = true;
@@ -304,12 +315,14 @@ function mount(
   applyQuality(options.quality);
 
   const experience: Experience = {
-    goTo: (id) => {
+    goTo: async (id) => {
       if (isDisposed || isPaused || snapshot.state === 'fallback' || snapshot.state === 'loading')
-        return Promise.resolve();
+        return;
       if (snapshot.state === 'arrival') finishArrival();
       send('focus');
-      return moveTo(id);
+      // Já no trajeto: no celular, a placa ocupa a tela e esconde o personagem ao chegar.
+      if (id === 'character') act('greet');
+      await moveTo(id);
     },
     showOverview: () => {
       if (isDisposed || isPaused || snapshot.state === 'fallback' || snapshot.state === 'loading')

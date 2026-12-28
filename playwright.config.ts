@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Porta própria por execução: a 4321 pode estar com a prévia que aguarda a validação de Ruan.
 const port = process.env.PREVIEW_PORT ?? '4321';
+// Partes da suíte em paralelo dividem um servidor já aberto; sem isso, cada uma refaria o build.
+const reuseExistingServer = process.env.REUSE_SERVER === '1';
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
@@ -15,12 +17,12 @@ export default defineConfig({
     {
       command: `pnpm build && pnpm preview --ignore-lock --port ${port}`,
       url: baseURL,
-      reuseExistingServer: false,
+      reuseExistingServer,
     },
     {
       command: 'pnpm exec astro dev --ignore-lock --host 127.0.0.1 --port 4323',
       url: 'http://127.0.0.1:4323',
-      reuseExistingServer: false,
+      reuseExistingServer,
     },
   ],
   projects: [

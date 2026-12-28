@@ -15,7 +15,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm preview --ignore-lock --port ${port}`,
     url: baseURL,
-    reuseExistingServer: false,
+    reuseExistingServer: process.env.REUSE_SERVER === '1',
   },
   projects: [
     {

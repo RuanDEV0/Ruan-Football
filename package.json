@@ -17,6 +17,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:performance": "lhci autorun",
+    "assets:video": "scripts/assets-video.sh",
+    "assets:images": "node scripts/render-images.mjs",
+    "assets:resume": "node scripts/build-resume.mjs",
     "capture": "playwright test -c playwright.capture.config.ts"
   },
   "dependencies": {

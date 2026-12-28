@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ILIyU/lgMIqP88W0PRepg6xK/yXlgDL/k92aESg6hbs='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   X-Robots-Tag: noindex, nofollow
@@ -10,5 +10,6 @@
 /models/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Nomes fixos, sem hash: uma troca de legenda ou de arquivo precisa chegar a quem já visitou.
 /video/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400

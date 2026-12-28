@@ -1,5 +1,22 @@
 ---
-// Resumo compartilhado por /experiencia e pelo quadro tático do banco (ADR 0006).
+// Quadro tático do banco (ADR 0006): uma linha por experiência e a formação em andamento.
+import { formatPeriod } from '@/lib/dates';
+import { publishedEducation, publishedExperience } from '@/lib/published';
+const jobs = await publishedExperience();
+const degrees = (await publishedEducation()).filter(({ data }) => data.kind === 'degree');
 ---
 
-<p>A trajetória profissional será apresentada após a revisão das informações.</p>
+<ul class="career-summary">
+  {jobs.map(({ data }) => (
+    <li>
+      <strong>{data.organization}</strong>
+      <span>{formatPeriod(data.period)}</span>
+    </li>
+  ))}
+  {degrees.map(({ data }) => (
+    <li>
+      <strong>{data.title}</strong>
+      <span>{data.institution}</span>
+    </li>
+  ))}
+</ul>

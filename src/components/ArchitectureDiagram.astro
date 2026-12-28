@@ -1,0 +1,143 @@
+---
+// Diagrama dos casos (plano, Etapa 3): os dados vêm do frontmatter; o SVG é decorativo e a lista
+// oculta descreve as mesmas ligações para leitor de tela.
+import { layoutDiagram, type DiagramSpec } from '@/lib/diagram';
+interface Props {
+  diagram: DiagramSpec;
+  id: string;
+}
+const { diagram, id } = Astro.props;
+const layouts = (['wide', 'narrow'] as const).map((orientation) => ({
+  orientation,
+  ...layoutDiagram(diagram, orientation),
+}));
+const [{ description }] = layouts as [(typeof layouts)[number]];
+---
+
+<figure class="diagram">
+  {layouts.map(({ orientation, width, height, boxes, arrows }) => (
+    <svg
+      class={`diagram__${orientation}`}
+      viewBox={`0 0 ${String(width)} ${String(height)}`}
+      width={width}
+      height={height}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <marker
+          id={`arrow-${id}-${orientation}`}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto-start-reverse"
+        >
+          <path class="diagram__head" d="M0 0 10 5 0 10z" />
+        </marker>
+      </defs>
+      {arrows.map(({ from, to, labelLines }) => (
+        <g>
+          <line
+            class="diagram__arrow"
+            x1={from.x}
+            y1={from.y}
+            x2={to.x}
+            y2={to.y}
+            marker-end={`url(#arrow-${id}-${orientation})`}
+          />
+          {labelLines.map((line, index) => (
+            <text
+              class="diagram__label"
+              x={(from.x + to.x) / 2 + (from.y === to.y ? 0 : 10)}
+              y={
+                (from.y + to.y) / 2 +
+                (from.y === to.y ? -8 - (labelLines.length - 1 - index) * 15 : 4)
+              }
+              text-anchor={from.y === to.y ? 'middle' : 'start'}
+            >
+              {line}
+            </text>
+          ))}
+        </g>
+      ))}
+      {boxes.map(({ x, y, width: boxWidth, height: boxHeight, label, detailLines }) => (
+        <g>
+          <rect class="diagram__box" x={x} y={y} width={boxWidth} height={boxHeight} rx="6" />
+          <text class="diagram__title" x={x + 14} y={y + 28}>
+            {label}
+          </text>
+          {detailLines.map((line, index) => (
+            <text class="diagram__detail" x={x + 14} y={y + 52 + index * 18}>
+              {line}
+            </text>
+          ))}
+        </g>
+      ))}
+    </svg>
+  ))}
+  <ul class="visually-hidden">
+    {description.map((connection) => (
+      <li>{connection}</li>
+    ))}
+  </ul>
+  <figcaption>{diagram.caption}</figcaption>
+</figure>
+
+<style>
+  .diagram {
+    margin: var(--space-5) 0;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .diagram__wide {
+    display: none;
+  }
+  .diagram__narrow {
+    max-width: 24rem;
+  }
+  .diagram__box {
+    fill: var(--color-surface);
+    stroke: var(--color-line);
+  }
+  .diagram__arrow {
+    stroke: var(--color-led);
+    stroke-width: 1.5;
+  }
+  .diagram__head {
+    fill: var(--color-led);
+  }
+  text {
+    fill: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+  .diagram__title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .diagram__detail {
+    fill: var(--color-muted);
+  }
+  .diagram__label {
+    fill: var(--color-led);
+    font-size: 13px;
+  }
+  figcaption {
+    margin-top: var(--space-2);
+    max-width: var(--size-reading);
+    color: var(--color-muted);
+  }
+  @media (min-width: 56rem) {
+    .diagram__wide {
+      display: block;
+    }
+    .diagram__narrow {
+      display: none;
+    }
+  }
+</style>

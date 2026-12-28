@@ -1,0 +1,55 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { projectRoute } from '@/lib/projects';
+interface Props {
+  projects: readonly CollectionEntry<'projetos'>[];
+}
+const { projects } = Astro.props;
+---
+
+<ul class="project-list">
+  {projects.map(({ id, data }) => (
+    <li>
+      <h3>
+        <a href={projectRoute(id)}>{data.title}</a>
+      </h3>
+      <p>{data.summary}</p>
+      <p class="muted">{data.stack.slice(0, 4).join(', ')}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  li {
+    padding-block: var(--space-3);
+    border-top: var(--border) solid var(--color-line);
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--text-subsection);
+  }
+  h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-touch);
+  }
+  p {
+    margin-block: var(--space-1) 0;
+  }
+  @media (min-width: 48rem) {
+    li {
+      display: grid;
+      grid-template-columns: 16rem 1fr;
+      column-gap: var(--space-4);
+    }
+    h3 {
+      grid-row: span 2;
+    }
+  }
+</style>

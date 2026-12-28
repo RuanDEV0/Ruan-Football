@@ -3,7 +3,7 @@
 // src/ui/loading.ts avançam e, no fechamento, é chutada para longe; a cena a recebe na chegada.
 ---
 
-<div class="loader" data-loader style="--progress: 0">
+<div class="loader" data-loader>
   <div
     class="loader__stage"
     role="progressbar"
@@ -32,6 +32,7 @@
 <style>
   /* Exibido pelo CSS da home desde a primeira pintura, para não haver salto de layout (immersive.css). */
   .loader {
+    --progress: 0;
     --loader-height: 6.5rem;
     --ball-size: 1.75rem;
     --bounce-height: 3rem;

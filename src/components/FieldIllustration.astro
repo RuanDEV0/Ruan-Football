@@ -1,14 +1,8 @@
 ---
 // Apresentação alternativa do campo (plano 3.6): mesma navegação dos hotspots, sem WebGL nem JS.
-// Planta esquemática da composição aprovada (ADR 0004); posições em % da ilustração.
-import { hotspots, type HotspotId } from '@/data/hotspots';
-
-const pins = {
-  scoreboard: { left: 4.9, top: 24, align: 'start' },
-  goal: { left: 6.8, top: 41, align: 'start' },
-  character: { left: 43.6, top: 59.6, align: 'center' },
-  bench: { left: 39.2, top: 81, align: 'center' },
-} as const satisfies Record<HotspotId, { left: number; top: number; align: 'start' | 'center' }>;
+// Planta esquemática da composição aprovada (ADR 0004). A posição dos pinos fica no CSS porque a CSP
+// de public/_headers bloqueia o atributo `style`.
+import { hotspots } from '@/data/hotspots';
 ---
 
 <div class="field-illustration" data-testid="field-illustration" data-illustration>
@@ -61,10 +55,7 @@ const pins = {
     </svg>
     <ul class="field-illustration__pins">
       {hotspots.map(({ id, label, route }) => (
-        <li
-          style={`--pin-left: ${pins[id].left}%; --pin-top: ${pins[id].top}%`}
-          data-align={pins[id].align}
-        >
+        <li data-pin={id}>
           <a class="button" href={route}>
             {label}
           </a>
@@ -162,13 +153,26 @@ const pins = {
     }
     .field-illustration__pins li {
       position: absolute;
-      left: var(--pin-left);
-      top: var(--pin-top);
       translate: -50% -100%;
       pointer-events: auto;
     }
-    .field-illustration__pins li[data-align='start'] {
+    .field-illustration__pins li[data-pin='scoreboard'] {
+      left: 4.9%;
+      top: 24%;
       translate: 0 -100%;
+    }
+    .field-illustration__pins li[data-pin='goal'] {
+      left: 6.8%;
+      top: 41%;
+      translate: 0 -100%;
+    }
+    .field-illustration__pins li[data-pin='character'] {
+      left: 43.6%;
+      top: 59.6%;
+    }
+    .field-illustration__pins li[data-pin='bench'] {
+      left: 39.2%;
+      top: 81%;
     }
     .field-illustration__pins a {
       width: auto;

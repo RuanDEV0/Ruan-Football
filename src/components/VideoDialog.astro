@@ -1,0 +1,45 @@
+---
+// Vídeo sobre o campo (plano, Etapa 6): <dialog> nativo, aberto por src/ui/video-dialog.ts, que pausa a
+// cena. Sem JavaScript, o mesmo vídeo está em /sobre.
+import PenaltyVideo from './PenaltyVideo.astro';
+import { penaltyVideo } from '@/data/penalty';
+---
+
+<dialog class="video-dialog" data-video-dialog aria-labelledby="video-dialog-title">
+  <div class="video-dialog__bar">
+    <h2 id="video-dialog-title">{penaltyVideo.title}</h2>
+    <button type="button" data-video-close>
+      Fechar vídeo
+    </button>
+  </div>
+  <PenaltyVideo />
+</dialog>
+
+<style>
+  .video-dialog {
+    width: min(70rem, 100vw - var(--space-3));
+    max-height: calc(100dvh - var(--space-3));
+    padding: var(--space-2);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  .video-dialog::backdrop {
+    background: var(--color-overlay);
+  }
+  .video-dialog__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+  .video-dialog h2 {
+    margin: 0;
+    font-size: var(--text-subsection);
+  }
+  .video-dialog :global(video) {
+    max-height: calc(100dvh - 9rem);
+  }
+</style>

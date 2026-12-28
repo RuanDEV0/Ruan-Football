@@ -5,6 +5,7 @@ import { hotspots, type HotspotId } from '@/data/hotspots';
 import { selectQuality, type QualityProfile } from '@/lib/capabilities';
 import { loadingStep } from './loading';
 import { showLoaderStep } from './loader-view';
+import { bindVideoDialog } from './video-dialog';
 
 type DeviceNavigator = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 type StageMode = 'intro' | 'loading' | 'ready' | 'playing' | 'illustration';
@@ -79,6 +80,18 @@ function showProgress(isCodeLoaded: boolean, sceneRatio: number): void {
   const hasWarmedUp = remainingBounceMs() === 0;
   if (loader) showLoaderStep(loader, loadingStep({ isCodeLoaded, sceneRatio, hasWarmedUp }));
 }
+
+// O vídeo aberto pausa a cena (plano, Etapa 6): os dois não disputam o aparelho.
+const videoDialog = bindVideoDialog({
+  onOpen: () => {
+    stage?.toggleAttribute('data-paused', true);
+    experience?.pause();
+  },
+  onClose: () => {
+    stage?.removeAttribute('data-paused');
+    if (!document.hidden) experience?.resume();
+  },
+});
 
 function closeScene(): void {
   experience?.dispose();
@@ -206,7 +219,7 @@ async function load(): Promise<void> {
     connect(scene);
     if (document.hidden) scene.pause();
     setStageMode('ready');
-    announce('Campo provisório carregado. Entrando em campo…');
+    announce('Campo carregado. Entrando em campo…');
     beginTimer = window.setTimeout(beginWhenVisible, FINISH_HOLD_MS);
   } catch {
     fallBack(
@@ -267,11 +280,11 @@ for (const [id, button] of hotspotButtons)
     focusHotspot(id);
   });
 container?.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') showOverview();
+  if (event.key === 'Escape' && !videoDialog.isOpen()) showOverview();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) experience?.pause();
-  else experience?.resume();
+  else if (!videoDialog.isOpen()) experience?.resume();
 });
 window.addEventListener('pagehide', () => {
   closeScene();

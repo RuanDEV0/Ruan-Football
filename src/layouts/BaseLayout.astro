@@ -1,12 +1,18 @@
 ---
 import Menu from '@/components/Menu.astro';
 import { profile } from '@/data/profile';
+import { personData } from '@/lib/structured-data';
 import '@/styles/global.css';
 interface Props {
   title: string;
   description: string;
+  /** Home em tela cheia com a cena (ADR 0006). */
+  immersive?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, immersive = false } = Astro.props;
+const shareTitle = `${title} | ${profile.name}`;
+// As redes exigem endereço absoluto na imagem; sem domínio definido (decisão 12.5), ela fica de fora.
+const shareImage = Astro.site ? new URL('/og.jpg', Astro.site) : undefined;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 ---
 
@@ -15,12 +21,32 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | {profile.name}</title>
+    <title>{shareTitle}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
     {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {shareImage && (
+      <>
+        <meta property="og:image" content={shareImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+          property="og:image:alt"
+          content={`Boneco articulado de ${profile.name} em um campo à noite`}
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+    {immersive && <script type="application/ld+json" is:inline set:html={personData(Astro.site)} />}
   </head>
-  <body>
+  <body class:list={[{ immersive }]}>
     <a class="skip-link" href="#conteudo">
       Pular para o conteúdo
     </a>
@@ -28,7 +54,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
       <a href="/" aria-label={`${profile.name} — início`}>
         {profile.name}
       </a>
-      <Menu />
+      <Menu collapsible={immersive} />
     </header>
     <main id="conteudo" tabindex="-1">
       <slot />
@@ -37,7 +63,6 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
       <p>
         {profile.name} · {profile.location}
       </p>
-      <p>Portfólio em construção.</p>
     </footer>
   </body>
 </html>

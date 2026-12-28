@@ -1,0 +1,17 @@
+---
+// Telão do placar (ADR 0006): o caso principal em uma frase e acesso direto aos destaques.
+import { projectRoute } from '@/lib/projects';
+import { publishedProjects } from '@/lib/published';
+const featured = (await publishedProjects()).filter(({ data }) => data.featured);
+---
+
+<p>APIs, automação e dados públicos, com decisões e evidências em cada caso.</p>
+<ul class="featured-links">
+  {featured.map(({ id, data }) => (
+    <li>
+      <a class="button" href={projectRoute(id)}>
+        {data.title}
+      </a>
+    </li>
+  ))}
+</ul>

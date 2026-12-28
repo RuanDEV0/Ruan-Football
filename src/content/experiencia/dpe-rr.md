@@ -1,15 +1,19 @@
 ---
-title: Estágio na DPE/RR
+title: Estágio em desenvolvimento de software
 organization: Defensoria Pública do Estado de Roraima
 role: Estagiário
 period:
   start: 2025-11
-summary: Atuação em desenvolvimento de software, com estágio em andamento confirmado por Ruan.
-publishable: false
+summary: Desenvolvimento do Sírius, módulo que automatiza a auditoria de transparência pública da instituição.
+stack:
+  - Python
+  - FastAPI
+  - PostgreSQL
+  - Next.js
+  - Docker
+publishable: true
 ---
 
-Atuo como estagiário na Defensoria Pública do Estado de Roraima desde novembro de 2025.
+Desenvolvi o motor de avaliação, a API e as telas de avaliação do [Sírius](/projetos/sirius), módulo em homologação que verifica 75 critérios de transparência pública e guarda a evidência de cada resultado.
 
-Desenvolvi integralmente o Sírius, atualmente em homologação.
-
-[[PENDENTE: revisão final do texto profissional; qualquer detalhamento técnico, tela ou métrica institucional depende de delimitação da autorização de divulgação]]
+Antes da automação, fiz a mesma verificação manualmente e escrevi relatórios de inconsistências.

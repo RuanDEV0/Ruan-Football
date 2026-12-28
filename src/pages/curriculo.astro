@@ -1,11 +1,93 @@
 ---
+// Currículo em HTML; o PDF de public/cv é a impressão desta página (scripts/build-resume.mjs), para os
+// dois nunca divergirem.
+import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import EducationList from '@/components/EducationList.astro';
+import { profile } from '@/data/profile';
+import { skillGroups } from '@/data/skills';
+import { formatPeriod } from '@/lib/dates';
+import { projectRoute, statusLabels } from '@/lib/projects';
+import { publishedExperience, publishedProjects } from '@/lib/published';
+import '@/styles/resume.css';
+
+const jobs = await Promise.all(
+  (await publishedExperience()).map(async (job) => ({ job, ...(await render(job)) })),
+);
+const projects = (await publishedProjects()).filter(({ data }) => data.featured);
+const shortUrl = (url: string): string => url.replace(/^https:\/\/(www\.)?/, '');
 ---
 
 <BaseLayout
   title="Currículo"
-  description="O currículo atualizado será disponibilizado após a revisão."
+  description={`Currículo de ${profile.fullName}: experiência, projetos, formação e tecnologias.`}
 >
-  <h1>Currículo</h1>
-  <p>O currículo atualizado será disponibilizado após a revisão.</p>
+  <article class="resume">
+    <h1>{profile.fullName}</h1>
+    <p class="lead">{profile.title}</p>
+    <ul class="resume__contacts">
+      <li>{profile.location}</li>
+      <li>
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      </li>
+      <li>
+        <a href={profile.linkedin}>{shortUrl(profile.linkedin)}</a>
+      </li>
+      <li>
+        <a href={profile.github}>{shortUrl(profile.github)}</a>
+      </li>
+    </ul>
+    <p class="resume__download">
+      <a class="button" href={profile.resume} download>
+        Baixar em PDF
+      </a>
+    </p>
+    <h2>Objetivo</h2>
+    <p>{profile.objective}</p>
+    <h2>Experiência</h2>
+    {jobs.map(({ job, Content }) => (
+      <article class="record">
+        <p class="record__when">{formatPeriod(job.data.period)}</p>
+        <div>
+          <h3>{job.data.title}</h3>
+          <p class="record__where">{job.data.organization}</p>
+          <Content />
+        </div>
+      </article>
+    ))}
+    <h2>Projetos</h2>
+    {projects.map(({ id, data }) => (
+      <article class="record">
+        <p class="record__when">
+          {data.status ? statusLabels[data.status] : formatPeriod(data.period)}
+        </p>
+        <div>
+          <h3>
+            <a href={projectRoute(id)}>{data.title}</a>
+          </h3>
+          <p>{data.summary}</p>
+          <p class="record__where">
+            {data.stack.join(', ')}
+            {data.links.repository && (
+              <>
+                <br />
+                <a href={data.links.repository}>{shortUrl(data.links.repository)}</a>
+              </>
+            )}
+          </p>
+        </div>
+      </article>
+    ))}
+    <h2 class="resume__second-page">Formação</h2>
+    <EducationList />
+    <h2>Tecnologias</h2>
+    <dl class="resume__skills">
+      {skillGroups.map(({ label, skills }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{skills.join(', ')}</dd>
+        </div>
+      ))}
+    </dl>
+  </article>
 </BaseLayout>

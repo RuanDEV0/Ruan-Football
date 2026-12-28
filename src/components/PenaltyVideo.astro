@@ -1,0 +1,25 @@
+---
+// Player nativo, sem reprodução automática nem download antecipado (plano 3.9). Usado em /sobre e no
+// diálogo do telão do gol.
+import { penaltyVideo } from '@/data/penalty';
+const { sources, captions, poster, width, height, title } = penaltyVideo;
+---
+
+<video controls playsinline preload="none" {poster} {width} {height} aria-label={`Vídeo: ${title}`}>
+  {sources.map(({ src, media }) => (
+    <source {src} {media} type="video/mp4" />
+  ))}
+  <track kind="captions" src={captions} srclang="pt-BR" label="Descrição em português" default />
+  <a href={sources[1].src}>Baixar o vídeo</a>
+</video>
+
+<style>
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-night);
+  }
+</style>

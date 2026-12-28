@@ -18,21 +18,24 @@ O Git LFS precisa estar instalado (`git lfs install`) antes do primeiro `.blend`
 
 ## Modelos 3D
 
-- Escala: 1 unidade = 1 metro. Exportação glTF com Y para cima.
-- Interativos com prefixo `hs_` (`hs_placar`, `hs_banco`, `hs_personagem`, `hs_gol`). Áreas de clique podem ser caixas invisíveis com o mesmo prefixo.
-- Personagem e cenário em arquivos separados.
-- Personagem em peças rígidas articuladas: sem deformação de pele; um osso ou objeto pai por articulação.
-- Animações apenas com função na primeira versão (parado, saudação, comemoração), todas no mesmo GLB do personagem.
-- Iluminação dos refletores assada em lightmap.
-- Sempre otimize com `pnpm assets:models` (gltf-transform: `dedup`, `prune`, `weld`, Meshopt, texturas KTX2 ou WebP, no máximo 2048 px). Não publique GLB direto do Blender.
-- Confira o orçamento depois de otimizar: ≤ 3 MB de modelos e texturas no perfil médio e ≤ 150 mil triângulos na cena.
+- Cenário e personagem são gerados em código (ADR 0010): `src/experience/world/` e `src/experience/character/`. As linhas de `.blend` e GLB da tabela só valem se essa decisão mudar.
+- Escala: 1 unidade = 1 metro.
+- Interativos com prefixo `hs_` (`hs_placar`, `hs_banco`, `hs_personagem`, `hs_gol`).
+- Personagem em peças rígidas articuladas: sem deformação de pele; um osso por articulação.
+- Animações apenas com função: parado, saudação e comemoração, em `character/clips.ts`.
+- Mudou o personagem: rode `pnpm assets:images` e confira `/sobre` e `public/og.jpg`.
+- Confira o orçamento: ≤ 3 MB de modelos e texturas no perfil médio e ≤ 150 mil triângulos na cena.
 
 ## Vídeo
 
 - O original nunca é editado, recomprimido nem versionado.
-- `pnpm assets:video` (ffmpeg) gera MP4 H.264 em 1080p e 720p com `+faststart`, áudio AAC, pôster AVIF e JPG do quadro do chute, e confere a existência da legenda `.vtt` em pt-BR.
+- `pnpm assets:video` (ffmpeg) gera MP4 H.264 em 1080p e 720p com `+faststart`, áudio AAC, pôster JPG do quadro do chute (o atributo `poster` aceita um só arquivo), e confere a existência da legenda `.vtt` em pt-BR.
 - Meta: ≤ 8 MB em 1080p. Preserve duração, quadros e áudio original, salvo pedido de Ruan.
 - Antes de publicar, confirme o consentimento das outras pessoas que aparecem no vídeo (plano, seção 8).
+
+## Currículo
+
+- O PDF é a impressão de `/curriculo`. Mudou experiência, projetos, formação ou perfil: rode `pnpm assets:resume`.
 
 ## Versão estilizada (Etapa 7, opcional)
 

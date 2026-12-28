@@ -1,0 +1,38 @@
+---
+// Graduação, cursos e certificações são grupos distintos (plano, seção 7).
+import { formatPeriod, formatYearMonth } from '@/lib/dates';
+import { publishedCertifications, publishedEducation } from '@/lib/published';
+const education = await publishedEducation();
+const certifications = await publishedCertifications();
+---
+
+{education.map(({ data }) => (
+  <article class="record">
+    <p class="record__when">
+      {data.status === 'ongoing' && data.period.start
+        ? `desde ${formatYearMonth(data.period.start)}`
+        : formatPeriod(data.period)}
+    </p>
+    <div>
+      <h3>{data.title}</h3>
+      <p class="record__where">
+        {data.institution}
+        {data.workload && ` · ${data.workload} de carga horária`}
+      </p>
+      <p>{data.summary}</p>
+    </div>
+  </article>
+))}
+{certifications.map(({ data }) => (
+  <article class="record">
+    <p class="record__when">{formatYearMonth(data.issued)}</p>
+    <div>
+      <h3>{data.title}</h3>
+      <p class="record__where">{data.issuer}</p>
+      <p>
+        Certificação obtida por exame
+        {data.expires && `, válida até ${formatYearMonth(data.expires)}`}.
+      </p>
+    </div>
+  </article>
+))}

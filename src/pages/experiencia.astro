@@ -1,11 +1,40 @@
 ---
+import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import EducationList from '@/components/EducationList.astro';
+import SkillList from '@/components/SkillList.astro';
+import { formatPeriod } from '@/lib/dates';
+import { publishedExperience } from '@/lib/published';
+
+const jobs = await Promise.all(
+  (await publishedExperience()).map(async (job) => ({ job, ...(await render(job)) })),
+);
 ---
 
 <BaseLayout
   title="Experiência e formação"
-  description="A trajetória profissional será apresentada após a revisão das informações."
+  description="Estágios de Ruan Oliveira na Defensoria Pública de Roraima e na Compass UOL, formação e tecnologias usadas em cada trabalho."
 >
   <h1>Experiência e formação</h1>
-  <p>A trajetória profissional será apresentada após a revisão das informações.</p>
+  <section class="page-section" aria-labelledby="jobs-title">
+    <h2 id="jobs-title">Experiência</h2>
+    {jobs.map(({ job, Content }) => (
+      <article class="record">
+        <p class="record__when">{formatPeriod(job.data.period)}</p>
+        <div>
+          <h3>{job.data.title}</h3>
+          <p class="record__where">{job.data.organization}</p>
+          <Content />
+        </div>
+      </article>
+    ))}
+  </section>
+  <section class="page-section" aria-labelledby="education-title">
+    <h2 id="education-title">Formação</h2>
+    <EducationList />
+  </section>
+  <section class="page-section" aria-labelledby="skills-title">
+    <h2 id="skills-title">Tecnologias e onde usei</h2>
+    <SkillList />
+  </section>
 </BaseLayout>

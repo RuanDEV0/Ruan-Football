@@ -1,20 +1,21 @@
 ---
-import { getCollection } from 'astro:content';
-import { isPublishable } from '@/lib/publication';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-const projects = await getCollection('projetos', isPublishable);
+import ProjectList from '@/components/ProjectList.astro';
+import { publishedProjects } from '@/lib/published';
+
+const projects = await publishedProjects();
+const featured = projects.filter(({ data }) => data.featured);
+const others = projects.filter(({ data }) => !data.featured);
 ---
 
-<BaseLayout title="Projetos" description="Projetos e estudos de caso de Ruan Oliveira.">
-  <p class="eyebrow">Portfólio</p>
+<BaseLayout
+  title="Projetos"
+  description="Estudos de caso de Ruan Oliveira em backend, APIs e aplicações web, com decisões técnicas e evidências."
+>
   <h1>Projetos</h1>
-  {projects.length ? (
-    <ul>
-      {projects.map((project) => (
-        <li>{project.data.title}</li>
-      ))}
-    </ul>
-  ) : (
-    <p>Os estudos de caso estão em preparação.</p>
-  )}
+  <p class="lead">Cada caso mostra o problema, o que eu fiz, as decisões e as evidências.</p>
+  <h2>Em destaque</h2>
+  <ProjectList projects={featured} />
+  <h2>Outros projetos</h2>
+  <ProjectList projects={others} />
 </BaseLayout>

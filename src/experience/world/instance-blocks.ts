@@ -1,8 +1,42 @@
-import { Group, InstancedMesh, Mesh, type BoxGeometry, type MeshStandardMaterial } from 'three';
-import type { Object3D } from 'three';
+import {
+  Group,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  type BoxGeometry,
+  type MeshStandardMaterial,
+  type Object3D,
+} from 'three';
 
 function isGroup(object: Object3D): object is Group {
   return object instanceof Group;
+}
+
+/**
+ * Desenha de uma vez os blocos de vários grupos nomeados. Os originais ficam invisíveis no lugar:
+ * o nome e os limites de cada grupo continuam consultáveis.
+ */
+export function instanceAcross(root: Group, geometry: BoxGeometry): InstancedMesh[] {
+  root.updateMatrixWorld(true);
+  const toRoot = new Matrix4().copy(root.matrixWorld).invert();
+  const batches = new Map<MeshStandardMaterial, Mesh[]>();
+  root.traverse((object) => {
+    if (!(object instanceof Mesh) || object instanceof InstancedMesh) return;
+    // Mesmo contrato de instanceBlocks: caixas com MeshStandardMaterial.
+    const block = object as Mesh<BoxGeometry, MeshStandardMaterial>;
+    if (block.geometry !== geometry || !block.visible) return;
+    batches.set(block.material, [...(batches.get(block.material) ?? []), block]);
+  });
+  return [...batches].map(([material, blocks]) => {
+    const mesh = new InstancedMesh(geometry, material, blocks.length);
+    const matrix = new Matrix4();
+    blocks.forEach((block, index) => {
+      mesh.setMatrixAt(index, matrix.multiplyMatrices(toRoot, block.matrixWorld));
+      block.visible = false;
+    });
+    root.add(mesh);
+    return mesh;
+  });
 }
 
 export function instanceBlocks(root: Group, geometry: BoxGeometry): InstancedMesh[] {
@@ -18,6 +52,7 @@ export function instanceBlocks(root: Group, geometry: BoxGeometry): InstancedMes
         !(child instanceof Mesh) ||
         child instanceof InstancedMesh ||
         child.name ||
+        !child.visible ||
         child.geometry !== geometry
       )
         continue;

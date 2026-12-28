@@ -52,6 +52,8 @@ export function createKickAnimation(
   ball: Object3D,
   net: Object3D | undefined,
   onFrame: () => void,
+  /** A bola entrou; não é chamado quando a chegada é pulada. */
+  onGoal?: () => void,
 ): KickAnimation {
   const progress = { value: 1 };
   let timeline: gsap.core.Timeline | null = null;
@@ -82,6 +84,7 @@ export function createKickAnimation(
         ease: 'none',
         onUpdate: place,
       });
+      timeline.call(() => onGoal?.(), undefined, KICK_DURATION_S * FLIGHT_SHARE);
       if (net)
         timeline.to(
           net.scale,

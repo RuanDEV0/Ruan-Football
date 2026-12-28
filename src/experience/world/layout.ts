@@ -1,5 +1,5 @@
 // Posições dos marcos interativos, compartilhadas pela montagem do campo, pelos pontos de vista e
-// pela projeção dos botões. Escala provisória da Etapa 2, em metros; não é um campo real.
+// pela projeção dos botões. Em metros; não reproduz um campo real.
 import type { HotspotId } from '@/data/hotspots';
 
 export type Vec3 = readonly [number, number, number];
@@ -46,7 +46,7 @@ export const landmarkPositions = {
 
 // Ponto logo acima de cada objeto, onde a linha-guia do botão termina.
 export const hotspotAnchors = {
-  scoreboard: [-6, 5.55, -21],
+  scoreboard: [-6, 6.45, -21],
   bench: [11, 2.6, 2],
   character: [4, 1.95, 5],
   goal: [0, 2.75, -19.7],
@@ -67,8 +67,8 @@ export interface ScreenPlacement {
 // Telas do ADR 0006: telão do placar, quadro tático junto ao banco, placa ao lado do personagem e
 // telão acima do gol, sobre o alambrado. Cada uma tem um suporte físico em landmarks.ts.
 export const screenPlacements = {
-  scoreboard: { center: [-6, 4.1, -20.83], rotationY: 0, widthM: 4, heightM: 2.2 },
-  bench: { center: [9.55, 1.7, 2], rotationY: -Math.PI / 2, widthM: 2.6, heightM: 2.1 },
+  scoreboard: { center: [-6, 4.55, -20.83], rotationY: 0, widthM: 4, heightM: 3.1 },
+  bench: { center: [9.55, 2.05, 2], rotationY: -Math.PI / 2, widthM: 2.6, heightM: 2.9 },
   character: { center: [5.7, 2.05, 4.2], rotationY: 0.45, widthM: 2.6, heightM: 3.1 },
-  goal: { center: [0, 4.25, -20.88], rotationY: 0, widthM: 4, heightM: 2.3 },
+  goal: { center: [0, 4.65, -20.88], rotationY: 0, widthM: 4, heightM: 3.1 },
 } as const satisfies Record<HotspotId, ScreenPlacement>;

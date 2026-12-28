@@ -1,4 +1,4 @@
-import { Box3, Group, Mesh, Vector3 } from 'three';
+import { Box3, Group, type Mesh, type Object3D, Vector3 } from 'three';
 import { hotspots, type HotspotId } from '@/data/hotspots';
 import type { Kit } from './kit';
 import {
@@ -11,6 +11,8 @@ import {
 import { boxNetSegments } from './nets';
 
 const HIT_AREA_MARGIN_M = 0.2;
+// Entre a câmera da vista geral e a da placa “Sobre o Ruan”: de frente para quem chega.
+const CHARACTER_FACING_RAD = 0.5;
 const BACKING_BORDER_M = 0.16;
 const BACKING_DEPTH_M = 0.08;
 
@@ -81,13 +83,27 @@ function fitHitArea(kit: Kit, landmark: Group): void {
   kit.addHitArea(landmark, [size.x, size.y, size.z], [center.x, center.y, center.z]);
 }
 
-export function createLandmarks(kit: Kit): Record<HotspotId, Group> {
-  const { materials, geometries, addBox } = kit;
+export function createLandmarks(kit: Kit, characterModel: Object3D): Record<HotspotId, Group> {
+  const { materials, addBox } = kit;
   const scoreboard = new Group();
   // O próprio painel do placar é o fundo do telão; o cartão aceso vem de signage.ts.
-  addBox(scoreboard, materials.dark, [4.16, 2.36, 0.3], [0, 4.1, 0]).name = 'screen-backing';
-  addBox(scoreboard, materials.metal, [4.3, 0.12, 0.45], [0, 5.34, 0]);
-  for (const x of [-1.4, 1.4]) addBox(scoreboard, materials.metal, [0.15, 3, 0.15], [x, 1.5, 0]);
+  const { center, widthM, heightM } = screenPlacements.scoreboard;
+  const panelHeight = heightM + BACKING_BORDER_M;
+  const legHeight = center[1] - panelHeight / 2;
+  addBox(
+    scoreboard,
+    materials.dark,
+    [widthM + BACKING_BORDER_M, panelHeight, 0.3],
+    [0, center[1], 0],
+  ).name = 'screen-backing';
+  addBox(
+    scoreboard,
+    materials.metal,
+    [widthM + 0.3, 0.12, 0.45],
+    [0, center[1] + panelHeight / 2 + 0.06, 0],
+  );
+  for (const x of [-1.4, 1.4])
+    addBox(scoreboard, materials.metal, [0.15, legHeight, 0.15], [x, legHeight / 2, 0]);
 
   const bench = new Group();
   addBox(bench, materials.dark, [1, 0.18, 4], [0, 0.65, 0]);
@@ -107,12 +123,8 @@ export function createLandmarks(kit: Kit): Record<HotspotId, Group> {
     addBox(tacticsBoard, materials.metal, [0.07, 2.5, 0.07], [-1.38, 1.25, z]);
 
   const character = new Group();
-  // TODO(etapa-4): substituir a cápsula pelo personagem aprovado por Ruan.
-  const capsule = new Mesh(geometries.capsule, materials.red);
-  capsule.name = 'character-placeholder';
-  capsule.position.y = 0.85;
-  capsule.castShadow = true;
-  character.add(capsule);
+  characterModel.rotation.y = CHARACTER_FACING_RAD;
+  character.add(characterModel);
   const sign = new Group();
   sign.name = 'character-sign';
   character.add(sign);

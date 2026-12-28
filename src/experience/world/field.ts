@@ -1,6 +1,7 @@
 import { Group, InstancedMesh, Matrix4, Mesh } from 'three';
+import { createCharacter, type Character } from '@/experience/character/actor';
 import { createEntrance } from './entrance';
-import { instanceBlocks } from './instance-blocks';
+import { instanceAcross, instanceBlocks } from './instance-blocks';
 import { createKit } from './kit';
 import { kickBallAt } from './kick';
 import { buildGoalFrame, createLandmarks } from './landmarks';
@@ -16,13 +17,22 @@ import {
   floodlightTowers,
 } from './layout';
 import { panelSegments } from './nets';
+import { createTrees } from './trees';
 
 // Abertura do alambrado alinhada ao caminho de entrada (ADR 0004).
 const FENCE_GATE_X_M = [4, 6] as const;
 const DIORAMA_DEPTH_M = 2.4;
+const TURF_STRIPES = 10;
 
-export function createField(): { group: Group; dispose: () => void } {
+export interface Field {
+  readonly group: Group;
+  readonly character: Character;
+  dispose(): void;
+}
+
+export function createField(): Field {
   const kit = createKit();
+  const character = createCharacter();
   const { materials, geometries, lineMaterials, addBox, addLines } = kit;
   const group = new Group();
   const halfWidth = FIELD_WIDTH_M / 2;
@@ -33,6 +43,14 @@ export function createField(): { group: Group; dispose: () => void } {
   const pitch = addBox(group, materials.turf, [FIELD_WIDTH_M, 0.2, FIELD_LENGTH_M], [0, -0.1, 0]);
   pitch.name = 'pitch';
   pitch.receiveShadow = true;
+  const stripeLength = FIELD_LENGTH_M / TURF_STRIPES;
+  for (let index = 0; index < TURF_STRIPES; index += 2)
+    addBox(
+      group,
+      materials.turfStripe,
+      [FIELD_WIDTH_M, 0.2, stripeLength],
+      [0, -0.095, -halfLength + stripeLength * (index + 0.5)],
+    );
   for (const x of [-halfWidth, halfWidth])
     addBox(group, materials.line, [0.1, 0.02, FIELD_LENGTH_M], [x, 0.02, 0]);
   for (const z of [-halfLength, 0, halfLength])
@@ -139,19 +157,24 @@ export function createField(): { group: Group; dispose: () => void } {
     );
   }
 
-  const landmarks = createLandmarks(kit);
+  const landmarks = createLandmarks(kit, character.group);
   for (const landmark of Object.values(landmarks)) group.add(landmark);
   const entranceGoal = buildGoalFrame(kit, 'entrance-goal');
   entranceGoal.position.z = -landmarks.goal.position.z;
   entranceGoal.rotation.y = Math.PI;
   group.add(entranceGoal);
-  group.add(createEntrance(kit));
-  const instances = instanceBlocks(group, geometries.box);
-  const ball = new Mesh(geometries.sphere, materials.line);
+  const entrance = createEntrance(kit);
+  const entranceInstances = instanceAcross(entrance, geometries.box);
+  group.add(entrance);
+  const trees = createTrees(kit);
+  group.add(trees.group);
+  const instances = [...entranceInstances, ...instanceBlocks(group, geometries.box)];
+  for (const mesh of instances) mesh.receiveShadow = mesh.material === materials.turfStripe;
+  const ball = new Mesh(geometries.ball, materials.ball);
   ball.name = 'ball';
   ball.position.set(0, BALL_RADIUS_M, -(halfLength - PENALTY_SPOT_DISTANCE_M));
   group.add(ball);
-  const kickedBall = new Mesh(geometries.sphere, materials.line);
+  const kickedBall = new Mesh(geometries.ball, materials.ball);
   kickedBall.name = 'kick-ball';
   kickedBall.position.set(...kickBallAt(1));
   group.add(kickedBall);
@@ -159,11 +182,14 @@ export function createField(): { group: Group; dispose: () => void } {
   let isDisposed = false;
   return {
     group,
+    character,
     dispose: () => {
       if (isDisposed) return;
       isDisposed = true;
       postMesh.dispose();
       for (const mesh of instances) mesh.dispose();
+      trees.dispose();
+      character.dispose();
       kit.dispose();
       group.clear();
     },

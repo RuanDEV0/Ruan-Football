@@ -1,7 +1,6 @@
 import {
   BoxGeometry,
   BufferGeometry,
-  CapsuleGeometry,
   CircleGeometry,
   Float32BufferAttribute,
   type Group,
@@ -11,12 +10,14 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   RingGeometry,
-  SphereGeometry,
+  IcosahedronGeometry,
 } from 'three';
-import { BALL_RADIUS_M, type Vec3 } from './layout';
+import { createBallGeometry } from './ball';
+import type { Vec3 } from './layout';
 
 type MaterialName =
   | 'turf'
+  | 'turfStripe'
   | 'line'
   | 'metal'
   | 'dark'
@@ -26,13 +27,16 @@ type MaterialName =
   | 'blue'
   | 'yellow'
   | 'ground'
-  | 'lamp';
+  | 'lamp'
+  | 'ball'
+  | 'leaves'
+  | 'trunk';
 
 export interface Kit {
   readonly geometries: {
     readonly box: BoxGeometry;
-    readonly capsule: CapsuleGeometry;
-    readonly sphere: SphereGeometry;
+    readonly ball: BufferGeometry;
+    readonly crown: IcosahedronGeometry;
     readonly ring: RingGeometry;
     readonly disc: CircleGeometry;
   };
@@ -59,8 +63,8 @@ export function createKit(): Kit {
   const box = new BoxGeometry(1, 1, 1);
   const geometries = {
     box,
-    capsule: new CapsuleGeometry(0.35, 1, 4, 8),
-    sphere: new SphereGeometry(BALL_RADIUS_M, 12, 8),
+    ball: createBallGeometry(),
+    crown: new IcosahedronGeometry(1, 1),
     ring: new RingGeometry(2.9, 3, 40),
     disc: new CircleGeometry(0.14, 12),
   };
@@ -68,6 +72,7 @@ export function createKit(): Kit {
     new MeshStandardMaterial({ color, roughness: 1, ...extra });
   const materials = {
     turf: standard(0x174b2a),
+    turfStripe: standard(0x1c5932),
     line: standard(0xf2f2e9),
     metal: new MeshStandardMaterial({ color: 0x60756a, roughness: 0.8 }),
     dark: standard(0x182923),
@@ -77,6 +82,9 @@ export function createKit(): Kit {
     blue: standard(0x276eaa),
     yellow: standard(0xd5ae38),
     ground: standard(0x263b32),
+    ball: new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
+    leaves: new MeshStandardMaterial({ color: 0x1f4a35, roughness: 1, flatShading: true }),
+    trunk: standard(0x4a3628),
     lamp: standard(0xfff6e4, { emissive: 0xfff1dc }),
   } satisfies Record<MaterialName, MeshStandardMaterial>;
   const lineMaterials = {

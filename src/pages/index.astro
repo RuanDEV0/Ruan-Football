@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import FieldIllustration from '@/components/FieldIllustration.astro';
 import HotspotIcon from '@/components/HotspotIcon.astro';
 import Loader from '@/components/Loader.astro';
+import VideoDialog from '@/components/VideoDialog.astro';
 import SceneScreen from '@/components/SceneScreen.astro';
 import AboutSummary from '@/components/summaries/AboutSummary.astro';
 import ContactLinks from '@/components/summaries/ContactLinks.astro';
@@ -16,6 +17,7 @@ import { profile } from '@/data/profile';
 <BaseLayout title="Início" description={profile.title} immersive>
   <script is:inline>
     // Decide antes de o palco ser pintado se a cena carrega sozinha (ADR 0006), sem salto de layout.
+    // Alterar este script exige atualizar o hash em public/_headers; security-policy.spec.ts acusa.
     const root = document.documentElement;
     try {
       const light = localStorage.getItem('light-mode') === 'true';
@@ -34,7 +36,7 @@ import { profile } from '@/data/profile';
       data-mode="illustration"
       data-view="overview"
       role="region"
-      aria-label="Campo society provisório"
+      aria-label="Campo society"
     >
       <FieldIllustration />
       <div class="scene-hotspots" data-hotspot-layer hidden data-arriving>
@@ -59,6 +61,11 @@ import { profile } from '@/data/profile';
       </SceneScreen>
       <SceneScreen id="goal" kind="Telão do gol">
         <PenaltySummary />
+        <p>
+          <button type="button" data-video-open>
+            Assistir ao vídeo
+          </button>
+        </p>
       </SceneScreen>
       <div class="scene-controls">
         <button type="button" class="scene-controls__light" data-light aria-pressed="false" hidden>
@@ -73,7 +80,7 @@ import { profile } from '@/data/profile';
       O conteúdo está disponível pela planta do campo e pelo menu, sem precisar da cena.
     </p>
     <section class="stage-intro" data-intro aria-labelledby="home-title">
-      <p class="eyebrow">{profile.location} / Portfólio em construção</p>
+      <p class="eyebrow">{profile.location}</p>
       <h1 id="home-title">{profile.name}</h1>
       <p class="stage-intro__title">{profile.title}.</p>
       <Loader />
@@ -95,6 +102,7 @@ import { profile } from '@/data/profile';
       )}
     </section>
   </div>
+  <VideoDialog />
 </BaseLayout>
 <script>
   import '@/ui/experience';

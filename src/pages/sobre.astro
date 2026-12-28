@@ -1,15 +1,65 @@
 ---
+import { Image } from 'astro:assets';
 import { profile } from '@/data/profile';
+import characterImage from '@/assets/personagem/ruan-boneco.png';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PenaltyVideo from '@/components/PenaltyVideo.astro';
 import AboutSummary from '@/components/summaries/AboutSummary.astro';
 import PenaltySummary from '@/components/summaries/PenaltySummary.astro';
 ---
 
-<BaseLayout title="Sobre o Ruan" description={profile.title}>
-  <h1>Sobre o Ruan</h1>
-  <AboutSummary />
-  <section id="penalti">
+<BaseLayout title="Sobre o Ruan" description={`${profile.fullName}. ${profile.title}.`}>
+  <div class="about">
+    <div>
+      <h1>Sobre o Ruan</h1>
+      <AboutSummary />
+      <p>{profile.objective}</p>
+      <div class="actions">
+        <a class="button" href="/projetos">
+          Ver projetos
+        </a>
+        <a class="button" href="/curriculo">
+          Ver currículo
+        </a>
+      </div>
+    </div>
+    <Image
+      class="about__character"
+      src={characterImage}
+      widths={[240, 360, 480]}
+      sizes="(min-width: 48rem) 20rem, 14rem"
+      alt="Boneco articulado de Ruan acenando: careca, de barba preta, com colete verde sobre camiseta preta"
+    />
+  </div>
+  <section id="penalti" class="page-section">
     <h2>Pênalti</h2>
     <PenaltySummary />
+    <div class="about__video">
+      <PenaltyVideo />
+    </div>
   </section>
 </BaseLayout>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--space-4);
+    align-items: center;
+  }
+  .about__character {
+    width: 14rem;
+    height: auto;
+    justify-self: center;
+  }
+  .about__video {
+    max-width: 60rem;
+  }
+  @media (min-width: 48rem) {
+    .about {
+      grid-template-columns: 1fr 20rem;
+    }
+    .about__character {
+      width: 20rem;
+    }
+  }
+</style>
